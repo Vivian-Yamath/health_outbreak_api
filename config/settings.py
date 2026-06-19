@@ -19,7 +19,15 @@ SECRET_KEY = env(
 
 DEBUG = env("DJANGO_DEBUG", "1") == "1"
 
-ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS", "*").split(",")
+ALLOWED_HOSTS = env(
+    "DJANGO_ALLOWED_HOSTS",
+    "vivianyamath.pythonanywhere.com,localhost,127.0.0.1",
+).split(",")
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://vivianyamath.pythonanywhere.com",
+    "https://health-outbreak.levelsprotech.com",
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -114,9 +122,20 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
-# CORS — allow the Next.js dev server (and any origin in DEBUG).
+# CORS — the deployed Vercel frontend + local dev server.
 CORS_ALLOW_ALL_ORIGINS = DEBUG
 CORS_ALLOWED_ORIGINS = [
-    o for o in env("CORS_ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o
+    o
+    for o in env(
+        "CORS_ALLOWED_ORIGINS",
+        "https://health-outbreak.levelsprotech.com,"
+        "http://localhost:3000,"
+        "http://127.0.0.1:3000",
+    ).split(",")
+    if o
+]
+# Allow Vercel preview deployments (e.g. health-outbreak-xyz.vercel.app).
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://.*\.vercel\.app$",
 ]
 CORS_ALLOW_CREDENTIALS = True
